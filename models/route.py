@@ -1,0 +1,99 @@
+from datetime import datetime
+from models.package import Package
+from models.stops import Stop
+from models.truck import Truck
+from models.distance_table import DistanceTable
+
+class Route:
+    def __init__(self, id, cities, departure_time):
+        self.id = id
+        self.cities = cities
+        self.departure_time = departure_time
+        self._stops = []
+        self._truck = None
+        self._packages = []
+
+    @property
+    def id(self):
+        return self._id
+
+    @id.setter
+    def id(self, value):
+        if not isinstance(value, int):
+            raise ValueError("ID must be an integer.")
+        if value <= 0:
+            raise ValueError("ID must be a positive integer.")
+        self._id = value
+
+    @property
+    def stops(self):
+        return tuple(self._stops)
+
+    @property
+    def truck(self):
+        return self._truck
+
+    @truck.setter
+    def truck(self, value):
+        if not isinstance(value, Truck):
+            raise ValueError("Truck must be a Truck object.")
+        self._truck = value
+
+    @property
+    def packages(self):
+        return tuple(self._packages)
+
+    @packages.setter
+    def packages(self, value):
+        if not isinstance(value, list):
+            raise ValueError("Packages must be a list of Package objects.")
+        for package in value:
+            if not isinstance(package, Package):
+                raise ValueError("All elements in packages must be Package objects.")
+        self._packages = list(value)
+
+    @property
+    def cities(self):
+        return self._cities
+
+    @cities.setter
+    def cities(self, value):
+        if not isinstance(value, list):
+            raise ValueError("Cities must be a list of city names.")
+        if len(value) < 2:
+            raise ValueError("At least two cities are required for a route.")
+        for city in value:
+            if not isinstance(city, str):
+                raise ValueError("Each city must be a string.")
+            if city not in DistanceTable.available_cities:
+                raise ValueError(f"City '{city}' is not available.")
+        for i in range(len(value) - 1):
+            if value[i] == value[i + 1]:
+                raise ValueError("Consecutive cities in the route cannot be the same.")
+            
+        self._cities = list(value)
+
+    @property
+    def departure_time(self):
+        return self._departure_time
+
+    @departure_time.setter
+    def departure_time(self, value):
+        if not isinstance(value, datetime):
+            raise ValueError("Departure time must be a datetime object.")
+        self._departure_time = value
+
+    @staticmethod
+    def calculate_route_distance(cities):
+        if not isinstance(cities, list):
+            raise ValueError("Cities must be a list of city names.")
+        if len(cities) < 2:
+            raise ValueError("At least two cities are required to calculate distance.")
+        total_distance = 0
+        for i in range(len(cities) - 1):
+            city_a = cities[i]
+            city_b = cities[i + 1]
+            distance = DistanceTable.get_distance(city_a, city_b)
+            total_distance += distance
+        return total_distance
+

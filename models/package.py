@@ -32,10 +32,10 @@ class Package:
             raise ValueError("Start location must be a string.")
         if not value:
             raise ValueError("Start location cannot be empty.")
-        if value == self.end_location:
-            raise ValueError("Start location cannot be the same as end location.")
         if value not in DistanceTable.available_cities:
             raise ValueError(f"Start location '{value}' is not available.")
+        if value == self.end_location:
+            raise ValueError("Start location cannot be the same as end location.")
         self._start_location = value
 
     @property
