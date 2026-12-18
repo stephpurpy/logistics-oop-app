@@ -52,3 +52,15 @@ class TestRoute(unittest.TestCase):
     def test_init_acceptsRepeatedNonNeighbourCities(self):
         route = Route(id=1, cities=["SYD", "MEL", "SYD"], departure_time=datetime(2024, 6, 1, 10, 0))
         self.assertEqual(route.cities, ["SYD", "MEL", "SYD"])
+
+    def test_invalid_cities_too_short(self):
+        with self.assertRaises(ValueError):
+            Route(id=1, cities=["SYD"], departure_time=datetime(2024, 6, 1, 25, 0))
+
+    def test_invalid_unknown_city(self):
+        with self.assertRaises(ValueError):
+            Route(id=1, cities=["SSP", "MEL"], departure_time=datetime(2024, 6, 1, 25, 0))
+
+    def test_invalid_same_cities(self):
+        with self.assertRaises(ValueError):
+                    Route(id=1, cities=["MEL", "MEL"], departure_time=datetime(2024, 6, 1, 25, 0))
