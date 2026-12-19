@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from models.package import Package
 from models.stops import Stop
 from models.truck import Truck
@@ -12,6 +12,7 @@ class Route:
         self._stops = []
         self._truck = None
         self._packages = []
+        self._build_stops()
 
     @property
     def id(self):
@@ -96,4 +97,16 @@ class Route:
             distance = DistanceTable.get_distance(city_a, city_b)
             total_distance += distance
         return total_distance
+
+    def _build_stops(self):
+        
+        current = self._departure_time
+        self._stops.append(Stop(self._cities[0], current))
+
+        for i in range(1, len(self._cities)):
+            prev_city = self._cities[i - 1]
+            curr_city = self.cities[i]
+            distance_curr_prev = DistanceTable.get_distance(prev_city, curr_city)
+            current = current + timedelta(hours=distance_curr_prev / 87)
+            self._stops.append(Stop(curr_city, current))
 

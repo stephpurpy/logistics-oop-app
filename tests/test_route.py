@@ -8,7 +8,6 @@ class TestRoute(unittest.TestCase):
         self.assertEqual(route.id, 1)
         self.assertEqual(route.cities, ["SYD", "MEL"])
         self.assertEqual(route.departure_time, datetime(2024, 6, 1, 10, 0))
-        self.assertEqual(route.stops, ())
         self.assertIsNone(route.truck)
         self.assertEqual(route.packages, ())
 
@@ -64,3 +63,14 @@ class TestRoute(unittest.TestCase):
     def test_invalid_same_cities(self):
         with self.assertRaises(ValueError):
                     Route(id=1, cities=["MEL", "MEL"], departure_time=datetime(2024, 6, 1, 25, 0))
+
+    def test_buildAllStops(self):
+        route = Route(id=1, cities=["SYD", "MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertEqual(len(route.stops), 3)
+        self.assertEqual(route.stops[0].location, "SYD")
+        self.assertEqual(route.stops[1].location, "MEL")
+        self.assertEqual(route.stops[2].location, "ADL")
+
+    def test_init_arrivalTimes(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertEqual(route.stops[1].stop_time, datetime(2026, 12, 20, 14, 20))
