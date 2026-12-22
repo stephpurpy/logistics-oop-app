@@ -1,4 +1,5 @@
 from models.distance_table import DistanceTable
+from datetime import datetime
 
 class Package:
     def __init__(self, id, start_location, end_location, weight, contact):
@@ -9,6 +10,7 @@ class Package:
         self.end_location = end_location
         self.weight = weight
         self.contact = contact
+        self._expected_arrival_time = None
 
     @property
     def id(self):
@@ -83,3 +85,14 @@ class Package:
         if len(value) > 30:
             raise ValueError("Contact cannot be longer than 30 characters.")
         self._contact = value
+
+    @property
+    def expected_arrival_time(self):
+        return self._expected_arrival_time
+
+    @expected_arrival_time.setter
+    def expected_arrival_time(self, value):
+        if value is not None and not isinstance(value, datetime):
+            raise ValueError("Expected arrival time must be a datetime or None.")
+        self._expected_arrival_time = value
+        

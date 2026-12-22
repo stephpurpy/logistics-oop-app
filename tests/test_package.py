@@ -1,5 +1,8 @@
 import unittest
+
+from datetime import datetime
 from models.package import Package
+
 
 class TestPackage(unittest.TestCase):
     def setUp(self):
@@ -97,4 +100,18 @@ class TestPackage(unittest.TestCase):
     def test_invalid_contact_too_long(self):
         with self.assertRaises(ValueError):
             self.package.contact = "A" * 31
-    
+
+    def test_invalid_contact_too_long(self):
+        with self.assertRaises(ValueError):
+            self.package.contact = "A" * 31
+
+    def test_init_expectedArrivalTime_isNone(self):
+        self.assertIsNone(self.package.expected_arrival_time)
+
+    def test_expectedArrivalTime_validDatetime(self):
+        self.package.expected_arrival_time = datetime(2026, 12, 20, 14, 20)
+        self.assertEqual(self.package.expected_arrival_time, datetime(2026, 12, 20, 14, 20))
+
+    def test_invalid_expectedArrivalTime_type(self):
+        with self.assertRaises(ValueError):
+            self.package.expected_arrival_time = "tomorrow"
