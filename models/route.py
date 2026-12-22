@@ -98,8 +98,7 @@ class Route:
             total_distance += distance
         return total_distance
 
-    def _build_stops(self):
-        
+    def _build_stops(self):  
         current = self._departure_time
         self._stops.append(Stop(self._cities[0], current))
 
@@ -110,3 +109,18 @@ class Route:
             current = current + timedelta(hours=distance_curr_prev / 87)
             self._stops.append(Stop(curr_city, current))
 
+    def assign_truck(self, truck):
+        if not isinstance(truck, Truck):
+            raise ValueError("Truck must be a Truck object.")
+        if self._truck is not None:
+            raise ValueError("This route already has a truck.")
+        if not truck.is_available:
+            raise ValueError("The truck is not available.")
+        if self.calculate_route_distance(self._cities) > truck.max_range:
+            raise ValueError("Route is longer than the truck's max range.")
+
+        self._truck = truck
+        truck.is_available = False
+        
+
+        
