@@ -71,19 +71,38 @@ class ApplicationData:
 
         raise ValueError("There is no route with this id.")
 
-    def find_free_truck(self, route):
+    def find_free_truck(self, route, required_capacity=0):
         distance = Route.calculate_route_distance(route.cities)
 
         for truck in self._trucks:
-            if truck.is_available and truck.max_range >= distance:
+            if truck.is_available and truck.max_range >= distance and truck.capacity >= required_capacity:
                 return truck
         raise ValueError("There is no free truck.")
 
-    def search_routes(self,start, end):
-        result = []
-
-        for route in self._routes:
-            if route.covers(start, end):
-                result.append(route)
-
+    def search_routes(self, start, end, weight=None):
+        result = [
+            route for route in self._routes
+            if route.covers(start, end) and self._has_room_for(route, weight)
+        ]
         return tuple(result)
+
+    @staticmethod
+    def _has_room_for(route, weight):
+        if weight is None:
+            return True
+        return route.free_capacity is not None and route.free_capacity >= weight
+
+    @property
+    def unassigned_packages(self):
+        assigned_ids = {package.id for route in self._routes for package in route.packages}
+        return tuple(package for package in self._packages if package.id not in assigned_ids)
+
+    def routes_in_progress(self, now):
+        return tuple(route for route in self._routes if route.is_in_progress(now))
+
+    def assign_package_to_route(self, package_id, route_id):
+        package = self.find_package(package_id)
+        route = self.find_route(route_id)
+        if package not in self.unassigned_packages:
+            raise ValueError("This package is already assigned to a route.")
+        route.add_package(package)

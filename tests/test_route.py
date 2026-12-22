@@ -194,3 +194,66 @@ class TestRoute(unittest.TestCase):
         self.assertEqual(package.expected_arrival_time, route.stops[2].stop_time)
         self.assertNotEqual(package.expected_arrival_time, route.stops[0].stop_time)
 
+    def test_totalWeight_emptyRoute_isZero(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertEqual(route.total_weight, 0)
+
+    def test_totalWeight_sumsPackageWeights(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
+        route.assign_truck(truck)
+        route.add_package(Package(id=2, start_location="MEL", end_location="ADL", weight=10, contact="John Doe"))
+        route.add_package(Package(id=3, start_location="MEL", end_location="ADL", weight=20, contact="Jane Doe"))
+        self.assertEqual(route.total_weight, 30)
+
+    def test_freeCapacity_noTruck_isNone(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertIsNone(route.free_capacity)
+
+    def test_freeCapacity_truckCapacityMinusWeight(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
+        route.assign_truck(truck)
+        route.add_package(Package(id=2, start_location="MEL", end_location="ADL", weight=10, contact="John Doe"))
+        self.assertEqual(route.free_capacity, 41990)
+
+    def test_addPackage_overCapacity_leavesRouteUnchanged(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
+        route.assign_truck(truck)
+        route.add_package(Package(id=2, start_location="MEL", end_location="ADL", weight=40000, contact="John Doe"))
+        with self.assertRaises(ValueError):
+            route.add_package(Package(id=3, start_location="MEL", end_location="ADL", weight=3000, contact="Jane Doe"))
+        self.assertEqual(route.total_weight, 40000)
+
+    def test_isInProgress_beforeDeparture_isFalse(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertFalse(route.is_in_progress(datetime(2026, 12, 20, 5, 0)))
+
+    def test_isInProgress_betweenDepartureAndArrival_isTrue(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertTrue(route.is_in_progress(datetime(2026, 12, 20, 10, 0)))
+
+    def test_isInProgress_afterLastStop_isFalse(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertFalse(route.is_in_progress(datetime(2026, 12, 20, 15, 0)))
+
+    def test_currentStop_beforeDeparture_isNone(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertIsNone(route.current_stop(datetime(2026, 12, 20, 5, 0)))
+
+    def test_currentStop_exactlyAtDeparture_isFirstStop(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertEqual(route.current_stop(datetime(2026, 12, 20, 6, 0)).location, "MEL")
+
+    def test_currentStop_returnsLastReachedStop(self):
+        # SYD 06:00, MEL about 16:04, ADL about 00:24 the next day
+        route = Route(id=1, cities=["SYD", "MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        self.assertEqual(route.current_stop(datetime(2026, 12, 20, 10, 0)).location, "SYD")
+        self.assertEqual(route.current_stop(datetime(2026, 12, 20, 17, 0)).location, "MEL")
+
+    def test_invalid_currentStop_notADatetime(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        with self.assertRaises(ValueError):
+            route.current_stop("noon")
+

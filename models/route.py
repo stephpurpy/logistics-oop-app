@@ -54,6 +54,16 @@ class Route:
         self._packages = list(value)
 
     @property
+    def total_weight(self):
+        return sum(package.weight for package in self._packages)
+
+    @property
+    def free_capacity(self):
+        if self._truck is None:
+            return None
+        return self._truck.capacity - self.total_weight
+
+    @property
     def cities(self):
         return self._cities
 
@@ -106,7 +116,20 @@ class Route:
         stops_after = self._cities[position_start + 1:]
 
         return end in stops_after
-        
+    
+    def is_in_progress(self, now):
+        if not isinstance(now, datetime):
+            raise ValueError("Current time must be a datetime object.")
+        return self._departure_time <= now < self._stops[-1].stop_time
+
+    def current_stop(self, now):
+        if not isinstance(now, datetime):
+            raise ValueError("Current time must be a datetime object.")
+        reached = [stop for stop in self._stops if stop.stop_time <= now]
+        if not reached:
+            return None
+        return reached[-1]  
+    
     def _build_stops(self):  
         current = self._departure_time
         self._stops.append(Stop(self._cities[0], current))
@@ -150,15 +173,9 @@ class Route:
         stops = self._cities[start + 1:]
 
         if package.end_location not in stops:
-            raise ValueError("Package can't be assaigned to this route.")
+            raise ValueError("Package can't be assigned to this route.")
 
-        total_weight = 0
-        for p in self._packages:
-            total_weight += p.weight
-
-        total_weight += package.weight
-
-        if total_weight > self.truck.capacity:
+        if self.total_weight + package.weight > self._truck.capacity:
             raise ValueError("The truck capacity is over the limit.")
 
         end_position = start + 1 + stops.index(package.end_location)
