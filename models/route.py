@@ -131,6 +131,27 @@ class Route:
             if existing.id == package.id:
                 raise ValueError("This package is already assigned to this route.")
 
+        if package.start_location not in self._cities:
+            raise ValueError("Package start location is not on this route.")
+
+        if package.end_location not in self._cities:
+            raise ValueError("Package end location is not on this route.")
+
+        start = self._cities.index(package.start_location)
+        stops = self._cities[start + 1:]
+
+        if package.end_location not in stops:
+            raise ValueError("Package can't be assaigned to this route.")
+
+        total_weight = 0
+        for p in self._packages:
+            total_weight += p.weight
+
+        total_weight += package.weight
+        
+        if total_weight > self.truck.capacity:
+            raise ValueError("The truck capacity is over the limit.")
+        
         self._packages.append(package)
 
         

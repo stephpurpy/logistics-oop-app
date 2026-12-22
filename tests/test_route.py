@@ -114,7 +114,7 @@ class TestRoute(unittest.TestCase):
 
     def test_invalid_package_with_no_truck(self):
         route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
-        package = Package(id=2, start_location="SYD", end_location="MEL", weight=10, contact="John Doe")
+        package = Package(id=2, start_location="MEL", end_location="ADL", weight=10, contact="John Doe")
 
         with self.assertRaises(ValueError):
             route.add_package(package)
@@ -122,18 +122,57 @@ class TestRoute(unittest.TestCase):
     def test_add_package_success(self):
         route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
         truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
-        package = Package(id=2, start_location="SYD", end_location="MEL", weight=10, contact="John Doe")
+        package = Package(id=2, start_location="MEL", end_location="ADL", weight=10, contact="John Doe")
         route.assign_truck(truck)
-
         route.add_package(package)
+
+        self.assertEqual(route.packages, (package,))
 
     def test_invalid_package_duplicate(self):
         route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
         truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
-        package = Package(id=2, start_location="SYD", end_location="MEL", weight=10, contact="John Doe")
+        package = Package(id=2, start_location="MEL", end_location="ADL", weight=10, contact="John Doe")
         route.assign_truck(truck)
         route.add_package(package)
         package_two = Package(id=2, start_location="MEL", end_location="ADL", weight=20, contact="John Toe")
 
         with self.assertRaises(ValueError):
             route.add_package(package_two)
+
+    def test_invalid_start_not_on_route(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
+        package = Package(id=2, start_location="SYD", end_location="ADL", weight=10, contact="John Doe")
+        route.assign_truck(truck)
+
+        with self.assertRaises(ValueError):
+            route.add_package(package)
+
+    def test_invalid_end_not_on_route(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
+        package = Package(id=2, start_location="MEL", end_location="PER", weight=10, contact="John Doe")
+        route.assign_truck(truck)
+
+        with self.assertRaises(ValueError):
+            route.add_package(package)
+
+    def test_invalid_wrong_order(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
+        package = Package(id=2, start_location="ADL", end_location="MEL", weight=10, contact="John Doe")
+        route.assign_truck(truck)
+
+        with self.assertRaises(ValueError):
+            route.add_package(package)
+
+    def test_invalid_package_too_heavy(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
+        package = Package(id=2, start_location="MEL", end_location="ADL", weight=50000, contact="John Doe")
+        route.assign_truck(truck)
+
+        with self.assertRaises(ValueError):
+            route.add_package(package)
+
+
