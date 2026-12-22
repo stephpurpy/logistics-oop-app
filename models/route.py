@@ -98,6 +98,16 @@ class Route:
             total_distance += distance
         return total_distance
 
+    def covers(self, start, end):
+        if start not in self._cities:
+            return False
+
+        position_start = self._cities.index(start)
+        stops_after = self._cities[position_start + 1:]
+
+        return end in stops_after
+        
+
     def _build_stops(self):  
         current = self._departure_time
         self._stops.append(Stop(self._cities[0], current))
@@ -148,7 +158,7 @@ class Route:
             total_weight += p.weight
 
         total_weight += package.weight
-        
+
         if total_weight > self.truck.capacity:
             raise ValueError("The truck capacity is over the limit.")
         
