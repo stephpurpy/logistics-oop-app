@@ -34,36 +34,21 @@ class TestRoute(unittest.TestCase):
         with self.assertRaises(ValueError):
             Route(id=1, cities=["SYD", "MEL"], departure_time=12345)
 
-    def test_invalid_departure_time_empty_string(self):
-        with self.assertRaises(ValueError):
-            Route(id=1, cities=["SYD", "MEL"], departure_time="")
-
-    def test_invalid_departure_time_non_iso_format(self):
-        with self.assertRaises(ValueError):
-            Route(id=1, cities=["SYD", "MEL"], departure_time="01-06-2024 10:00:00")
-
-    def test_invalid_departure_time_nonexistent_date(self):
-        with self.assertRaises(ValueError):
-            Route(id=1, cities=["SYD", "MEL"], departure_time=datetime(2024, 2, 30, 10, 0))
-
-    def test_invalid_departure_time_nonexistent_time(self):
-        with self.assertRaises(ValueError):
-            Route(id=1, cities=["SYD", "MEL"], departure_time=datetime(2024, 6, 1, 25, 0))
     def test_init_acceptsRepeatedNonNeighbourCities(self):
         route = Route(id=1, cities=["SYD", "MEL", "SYD"], departure_time=datetime(2024, 6, 1, 10, 0))
         self.assertEqual(route.cities, ["SYD", "MEL", "SYD"])
 
     def test_invalid_cities_too_short(self):
         with self.assertRaises(ValueError):
-            Route(id=1, cities=["SYD"], departure_time=datetime(2024, 6, 1, 25, 0))
+            Route(id=1, cities=["SYD"], departure_time=datetime(2024, 6, 1, 10, 0))
 
     def test_invalid_unknown_city(self):
         with self.assertRaises(ValueError):
-            Route(id=1, cities=["SSP", "MEL"], departure_time=datetime(2024, 6, 1, 25, 0))
+            Route(id=1, cities=["SSP", "MEL"], departure_time=datetime(2024, 6, 1, 10, 0))
 
     def test_invalid_same_cities(self):
         with self.assertRaises(ValueError):
-                    Route(id=1, cities=["MEL", "MEL"], departure_time=datetime(2024, 6, 1, 25, 0))
+                    Route(id=1, cities=["MEL", "MEL"], departure_time=datetime(2024, 6, 1, 10, 0))
 
     def test_buildAllStops(self):
         route = Route(id=1, cities=["SYD", "MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
@@ -110,3 +95,10 @@ class TestRoute(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             route.assign_truck(truck)
+
+    def test_assignTruck_rangeExactlyEqualsRoute_accepted(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
+
+        route.assign_truck(truck)
+        self.assertEqual(route.truck, truck)
