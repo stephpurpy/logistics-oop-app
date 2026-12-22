@@ -175,4 +175,22 @@ class TestRoute(unittest.TestCase):
         with self.assertRaises(ValueError):
             route.add_package(package)
 
+    def test_addPackage_setsExpectedArrivalTime(self):
+        route = Route(id=1, cities=["MEL", "ADL"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=725, is_available=True)
+        package = Package(id=2, start_location="MEL", end_location="ADL", weight=10, contact="John Doe")
+        route.assign_truck(truck)
+        route.add_package(package)
+
+        self.assertEqual(package.expected_arrival_time, datetime(2026, 12, 20, 14, 20))
+
+    def test_addPackage_repeatedCity_usesStopAfterStart(self):
+        route = Route(id=1, cities=["SYD", "MEL", "SYD"], departure_time=datetime(2026, 12, 20, 6, 0))
+        truck = Truck(id=1001, name="Scania", capacity=42000, max_range=8000, is_available=True)
+        package = Package(id=2, start_location="MEL", end_location="SYD", weight=10, contact="John Doe")
+        route.assign_truck(truck)
+        route.add_package(package)
+
+        self.assertEqual(package.expected_arrival_time, route.stops[2].stop_time)
+        self.assertNotEqual(package.expected_arrival_time, route.stops[0].stop_time)
 

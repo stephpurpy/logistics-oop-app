@@ -107,7 +107,6 @@ class Route:
 
         return end in stops_after
         
-
     def _build_stops(self):  
         current = self._departure_time
         self._stops.append(Stop(self._cities[0], current))
@@ -161,7 +160,10 @@ class Route:
 
         if total_weight > self.truck.capacity:
             raise ValueError("The truck capacity is over the limit.")
-        
+
+        end_position = start + 1 + stops.index(package.end_location)
+        package.expected_arrival_time = self._stops[end_position].stop_time
+
         self._packages.append(package)
 
         
