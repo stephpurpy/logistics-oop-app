@@ -121,6 +121,16 @@ class Route:
 
         self._truck = truck
         truck.is_available = False
-        
+
+    def add_package(self, package):
+        if not isinstance(package, Package):
+            raise ValueError("Package must be Package object.")
+        if self._truck is None:
+            raise ValueError("There is no truck to assign the package to.")
+        for existing in self._packages:
+            if existing.id == package.id:
+                raise ValueError("This package is already assigned to this route.")
+
+        self._packages.append(package)
 
         
